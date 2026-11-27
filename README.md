@@ -7,7 +7,9 @@ It doesn't contain any bloatware just the bare minimum.
 
 # Compatibility
 
-The module has been tested with Magento 2.4.5, it should work with any 2.4.* magento installation. 
+Version 1.1 requires Magento 2.4.8 or later: Magento 2.4.8 sends emails with Symfony Mailer, and the module builds the multipart/mixed body that carries the attachments. Use version 1.0 on Magento 2.4.7 and earlier.
+
+Tested with Magento 2.4.9 (Mage-OS 4.0) on PHP 8.5.
 
 # Installation
 

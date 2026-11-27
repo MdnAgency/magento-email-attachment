@@ -58,6 +58,10 @@ class TransportBuilder extends MageTransportBuilder
      * @var array
      */
     private array $attachments = [];
+    /**
+     * @var MixedMimeMessageFactory
+     */
+    private MixedMimeMessageFactory $mixedMimeMessageFactory;
 
     /**
      * TransportBuilder constructor
@@ -70,7 +74,8 @@ class TransportBuilder extends MageTransportBuilder
      * @param EmailMessageInterfaceFactory $emailMessageInterfaceFactory
      * @param MimeMessageInterfaceFactory  $mimeMessageInterfaceFactory
      * @param MimePartInterfaceFactory     $mimePartInterfaceFactory
-     * @param addressConverter             $addressConverter
+     * @param AddressConverter             $addressConverter
+     * @param MixedMimeMessageFactory      $mixedMimeMessageFactory
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      * @SuppressWarnings(PHPMD.ExcessiveParameterList)
      */
@@ -83,8 +88,10 @@ class TransportBuilder extends MageTransportBuilder
         EmailMessageInterfaceFactory $emailMessageInterfaceFactory,
         MimeMessageInterfaceFactory $mimeMessageInterfaceFactory,
         MimePartInterfaceFactory $mimePartInterfaceFactory,
-        AddressConverter $addressConverter
+        AddressConverter $addressConverter,
+        MixedMimeMessageFactory $mixedMimeMessageFactory
     ) {
+        $this->mixedMimeMessageFactory = $mixedMimeMessageFactory;
         $this->emailMessageInterfaceFactory = $emailMessageInterfaceFactory;
         $this->mimeMessageInterfaceFactory = $mimeMessageInterfaceFactory;
         $this->mimePartInterfaceFactory = $mimePartInterfaceFactory;
@@ -193,6 +200,7 @@ class TransportBuilder extends MageTransportBuilder
     protected function reset()
     {
         $this->messageData = [];
+        $this->attachments = [];
         $this->templateIdentifier = null;
         $this->templateVars = null;
         $this->templateOptions = null;
@@ -232,11 +240,12 @@ class TransportBuilder extends MageTransportBuilder
                 'type' => $partType
             ]
         );
-        $parts = count($this->attachments) ? array_merge([$mimePart], $this->attachments) : [$mimePart];
         $this->messageData['encoding'] = $mimePart->getCharset();
-        $this->messageData['body'] = $this->mimeMessageInterfaceFactory->create(
-            ['parts' => $parts]
-        );
+        // Magento 2.4.8+ (Symfony Mime): the core MimeMessage keeps only the text part, so a message
+        // with attachments gets its own multipart/mixed body.
+        $this->messageData['body'] = $this->attachments
+            ? $this->mixedMimeMessageFactory->create(['parts' => array_merge([$mimePart], $this->attachments)])
+            : $this->mimeMessageInterfaceFactory->create(['parts' => [$mimePart]]);
 
         $this->messageData['subject'] = html_entity_decode(
             $template->getSubject(),

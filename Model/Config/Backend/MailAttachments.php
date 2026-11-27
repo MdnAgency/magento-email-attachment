@@ -32,10 +32,10 @@ class MailAttachments extends Serialized
         TypeListInterface $cacheTypeList,
         LoggerInterface $logger,
         FileManager $fileManager,
-        AbstractResource $resource = null,
-        AbstractDb $resourceCollection = null,
+        ?AbstractResource $resource = null,
+        ?AbstractDb $resourceCollection = null,
         array $data = [],
-        Json $serializer = null
+        ?Json $serializer = null
     ) {
         parent::__construct(
             $context,

@@ -22,7 +22,7 @@ class SenderBuilder extends \Magento\Sales\Model\Order\Email\SenderBuilder
         IdentityInterface $identityContainer,
         TransportBuilder $transportBuilder,
         AttachmentResolverPool $attachmentResolverPool,
-        TransportBuilderByStore $transportBuilderByStore = null
+        ?TransportBuilderByStore $transportBuilderByStore = null
     ) {
         parent::__construct($templateContainer, $identityContainer, $transportBuilder, $transportBuilderByStore);
         $this->attachmentResolverPool = $attachmentResolverPool;
