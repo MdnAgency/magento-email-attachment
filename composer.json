@@ -3,8 +3,8 @@
   "description": "Add invoice / shipment / creditmemo and custom attachments files to magento sales emails",
   "type": "magento2-module",
   "require": {
-    "php": ">=7.4",
-    "magento/framework": ">=103.0.0",
+    "php": ">=8.1",
+    "magento/framework": ">=103.0.8",
     "magento/module-sales": ">=103.0.0"
   },
   "license": [
